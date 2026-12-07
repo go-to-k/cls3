@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.33.1](https://github.com/go-to-k/cls3/compare/v0.33.0...v0.33.1) - 2026-12-07
+
+- ci: run releases in a protected environment and pin actions to SHAs by @go-to-k in https://github.com/go-to-k/cls3/pull/456
+- ci: mint the homebrew-tap token from a GitHub App by @go-to-k in https://github.com/go-to-k/cls3/pull/458
+- chore: rename deprecated goreleaser snapshot.name_template by @go-to-k in https://github.com/go-to-k/cls3/pull/459
+
 ## [v0.33.0](https://github.com/go-to-k/cls3/compare/v0.32.6...v0.33.0) - 2026-11-17
 
 - feat: limit error details in quiet mode to avoid OOM on many deletion errors by @go-to-k in https://github.com/go-to-k/cls3/pull/453
