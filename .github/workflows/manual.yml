@@ -13,7 +13,18 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+      # A token for go-to-k/homebrew-tap only, minted from the GitHub App and
+      # revoked when the job ends; no long-lived PAT reaches goreleaser.
+      - name: Mint a homebrew-tap token
+        id: tap-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.HOMEBREW_TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HOMEBREW_TAP_APP_PRIVATE_KEY }}
+          owner: go-to-k
+          repositories: homebrew-tap
+          permission-contents: write
       - uses: ./.github/actions/release
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          homebrew-tap-github-token: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          homebrew-tap-github-token: ${{ steps.tap-token.outputs.token }}

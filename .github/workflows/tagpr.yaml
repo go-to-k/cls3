@@ -17,8 +17,20 @@ jobs:
         uses: Songmu/tagpr@047aec4b6c0ce166f52958b5a97f5a3d927fd65b # v1.22.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # A token for go-to-k/homebrew-tap only, minted from the GitHub App and
+      # revoked when the job ends; no long-lived PAT reaches goreleaser.
+      - name: Mint a homebrew-tap token
+        id: tap-token
+        if: steps.tagpr.outputs.tag != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.HOMEBREW_TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HOMEBREW_TAP_APP_PRIVATE_KEY }}
+          owner: go-to-k
+          repositories: homebrew-tap
+          permission-contents: write
       - uses: ./.github/actions/release
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          homebrew-tap-github-token: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          homebrew-tap-github-token: ${{ steps.tap-token.outputs.token }}
         if: steps.tagpr.outputs.tag != ''
