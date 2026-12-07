@@ -33,15 +33,21 @@ changelog:
     exclude:
       - '^docs:'
       - '^test:'
-brews:
-  - repository:
+homebrew_casks:
+  - name: cls3
+    binaries: [cls3]
+    repository:
       owner: go-to-k
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    directory: Formula
+    directory: Casks
     homepage: https://github.com/go-to-k/cls3
     description: cls3
-    test: |
-      system "#{bin}/cls3 -v"
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/cls3"]
+          end
 release:
   use_existing_draft: true

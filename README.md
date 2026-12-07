@@ -126,6 +126,13 @@ For Vector Buckets, this option allows you to delete indexes with a specific key
   brew install go-to-k/tap/cls3
   ```
 
+  cls3 is now a Homebrew cask. If you installed it while it was a formula, switch once (`brew upgrade` may not do it for you):
+
+  ```bash
+  brew uninstall cls3
+  brew install --cask go-to-k/tap/cls3
+  ```
+
 - Linux, Darwin (macOS) and Windows
 
   ```bash
