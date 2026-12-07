@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.33.2](https://github.com/go-to-k/cls3/compare/v0.33.1...v0.33.2) - 2026-12-07
+
+- chore: publish to Homebrew as a cask instead of a formula by @go-to-k in https://github.com/go-to-k/cls3/pull/460
+
 ## [v0.33.1](https://github.com/go-to-k/cls3/compare/v0.33.0...v0.33.1) - 2026-12-07
 
 - ci: run releases in a protected environment and pin actions to SHAs by @go-to-k in https://github.com/go-to-k/cls3/pull/456
