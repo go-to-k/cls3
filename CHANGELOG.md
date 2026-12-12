@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.33.3](https://github.com/go-to-k/cls3/compare/v0.33.2...v0.33.3) - 2026-12-12
+
+- chore: add AGENTS.md shared by Claude Code and Codex by @go-to-k in https://github.com/go-to-k/cls3/pull/466
+
 ## [v0.33.2](https://github.com/go-to-k/cls3/compare/v0.33.1...v0.33.2) - 2026-12-07
 
 - chore: publish to Homebrew as a cask instead of a formula by @go-to-k in https://github.com/go-to-k/cls3/pull/460
