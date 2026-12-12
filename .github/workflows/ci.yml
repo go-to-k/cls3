@@ -31,6 +31,8 @@ jobs:
             ${{ runner.os }}-go-
       - name: Unshallow
         run: git fetch --prune --unshallow --tags
+      - name: agent layout (AGENTS.md, CLAUDE.md)
+        run: make agents_check
       - name: build
         run: make build
       - name: test
