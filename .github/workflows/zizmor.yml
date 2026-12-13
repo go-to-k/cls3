@@ -47,7 +47,8 @@ jobs:
             *) echo "::error::zizmor failed to run (exit $rc)"; exit "$rc" ;;
           esac
           # Empty or malformed output must fail, not read as "no findings".
-          if ! jq -e 'type == "array" and all(.[]; (.ident | type) == "string")' "$RUNNER_TEMP/zizmor.json" > /dev/null; then
+          # -s: exactly one JSON document, so a second one cannot decide the verdict.
+          if ! jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; (.ident | type) == "string"))' "$RUNNER_TEMP/zizmor.json" > /dev/null; then
             echo "::error::zizmor output is not a findings array"
             exit 1
           fi
