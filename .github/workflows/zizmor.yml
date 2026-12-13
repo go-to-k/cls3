@@ -37,8 +37,9 @@ jobs:
           set -uo pipefail
           # Exit 0 = no findings, 10-14 = findings by highest severity; any
           # other code means zizmor itself failed, which must not pass.
-          pipx run "zizmor==${ZIZMOR_VERSION}" --offline --format json . > "$RUNNER_TEMP/zizmor.json"
-          rc=$?
+          # GitHub runs steps with `bash -e`, so capture the exit code explicitly.
+          rc=0
+          pipx run "zizmor==${ZIZMOR_VERSION}" --offline --format json . > "$RUNNER_TEMP/zizmor.json" || rc=$?
           case "$rc" in
             0 | 1[0-4]) ;;
             *) echo "::error::zizmor failed to run (exit $rc)"; exit "$rc" ;;
