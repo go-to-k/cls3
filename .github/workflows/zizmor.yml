@@ -38,16 +38,24 @@ jobs:
           # Exit 0 = no findings, 10-14 = findings by highest severity; any
           # other code means zizmor itself failed, which must not pass.
           # GitHub runs steps with `bash -e`, so capture the exit code explicitly.
+          # --strict-collection: an unparsable workflow fails instead of being
+          # skipped with a warning.
           rc=0
-          pipx run "zizmor==${ZIZMOR_VERSION}" --offline --format json . > "$RUNNER_TEMP/zizmor.json" || rc=$?
+          pipx run "zizmor==${ZIZMOR_VERSION}" --offline --strict-collection --format json . > "$RUNNER_TEMP/zizmor.json" || rc=$?
           case "$rc" in
             0 | 1[0-4]) ;;
             *) echo "::error::zizmor failed to run (exit $rc)"; exit "$rc" ;;
           esac
+          # Empty or malformed output must fail, not read as "no findings".
+          if ! jq -e 'type == "array" and all(.[]; (.ident | type) == "string")' "$RUNNER_TEMP/zizmor.json" > /dev/null; then
+            echo "::error::zizmor output is not a findings array"
+            exit 1
+          fi
+          # Annotate the Primary location: locations[0] can be a Related one.
           jq -r '
             .[]
             | select(.ident == "artipacked" or .ident == "excessive-permissions")
-            | .locations[0] as $l
+            | (first(.locations[] | select(.symbolic.kind == "Primary")) // error("finding without a primary location")) as $l
             | "::error file=\($l.symbolic.key.Local.verbatim_path | ltrimstr("./")),line=\($l.concrete.location.start_point.row + 1)::\(.ident): \($l.symbolic.annotation)"
           ' "$RUNNER_TEMP/zizmor.json" | tee "$RUNNER_TEMP/zizmor-errors.txt"
           if [ -s "$RUNNER_TEMP/zizmor-errors.txt" ]; then
