@@ -1,0 +1,65 @@
+# Workflow-hardening lint. zizmor (https://docs.zizmor.sh) runs offline over
+# the repository's GitHub Actions files, and this job fails ONLY on the two
+# audits it enforces:
+#   - artipacked: an actions/checkout that leaves the job token configured for
+#     later steps (set `persist-credentials: false` unless the job pushes).
+#   - excessive-permissions: a missing or over-broad `permissions:` block (put
+#     `permissions: {}` at the top and grant each job what it needs).
+# Other audits are not enforced: zizmor has no allowlist option, and a disable
+# list would turn every audit a new release adds into a red build. The
+# version is pinned so the enforced audits change only by a reviewed bump.
+# Suppress a deliberate exception inline: `# zizmor: ignore[artipacked]`.
+name: zizmor
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: artipacked and excessive-permissions
+        env:
+          ZIZMOR_VERSION: "1.33.1"
+        run: |
+          set -uo pipefail
+          # Exit 0 = no findings, 10-14 = findings by highest severity; any
+          # other code means zizmor itself failed, which must not pass.
+          # GitHub runs steps with `bash -e`, so capture the exit code explicitly.
+          # --strict-collection: an unparsable workflow fails instead of being
+          # skipped with a warning.
+          rc=0
+          pipx run "zizmor==${ZIZMOR_VERSION}" --offline --strict-collection --format json . > "$RUNNER_TEMP/zizmor.json" || rc=$?
+          case "$rc" in
+            0 | 1[0-4]) ;;
+            *) echo "::error::zizmor failed to run (exit $rc)"; exit "$rc" ;;
+          esac
+          # Empty or malformed output must fail, not read as "no findings".
+          # -s: exactly one JSON document, so a second one cannot decide the verdict.
+          if ! jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; (.ident | type) == "string"))' "$RUNNER_TEMP/zizmor.json" > /dev/null; then
+            echo "::error::zizmor output is not a findings array"
+            exit 1
+          fi
+          # Annotate the Primary location: locations[0] can be a Related one.
+          jq -r '
+            .[]
+            | select(.ident == "artipacked" or .ident == "excessive-permissions")
+            | (first(.locations[] | select(.symbolic.kind == "Primary")) // error("finding without a primary location")) as $l
+            | "::error file=\($l.symbolic.key.Local.verbatim_path | ltrimstr("./")),line=\($l.concrete.location.start_point.row + 1)::\(.ident): \($l.symbolic.annotation)"
+          ' "$RUNNER_TEMP/zizmor.json" | tee "$RUNNER_TEMP/zizmor-errors.txt"
+          if [ -s "$RUNNER_TEMP/zizmor-errors.txt" ]; then
+            exit 1
+          fi
+          echo "zizmor: no artipacked or excessive-permissions findings"
