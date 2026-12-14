@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.33.3](https://github.com/go-to-k/cls3/compare/v0.33.2...v0.33.3) - 2026-12-14
+
+- chore: add AGENTS.md shared by Claude Code and Codex by @go-to-k in https://github.com/go-to-k/cls3/pull/466
+- ci: scope the workflow token to what each job needs by @go-to-k in https://github.com/go-to-k/cls3/pull/468
+- ci: lint workflows with zizmor for persisted credentials and broad permissions by @go-to-k in https://github.com/go-to-k/cls3/pull/469
+- ci: run zizmor only when a workflow, composite action or zizmor config changes by @go-to-k in https://github.com/go-to-k/cls3/pull/470
+
 ## [v0.33.2](https://github.com/go-to-k/cls3/compare/v0.33.1...v0.33.2) - 2026-12-07
 
 - chore: publish to Homebrew as a cask instead of a formula by @go-to-k in https://github.com/go-to-k/cls3/pull/460
