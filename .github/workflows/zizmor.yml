@@ -11,11 +11,31 @@
 # Suppress a deliberate exception inline: `# zizmor: ignore[artipacked]`.
 name: zizmor
 
+# The enforced audits read only these files (workflows, composite actions,
+# zizmor's own config), so a change elsewhere cannot alter the verdict.
+# Not a required check: a required check with `paths` would wait forever on a
+# PR outside them.
 on:
   pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "**/action.yml"
+      - "**/action.yaml"
+      - "zizmor.yml"
+      - "zizmor.yaml"
+      - ".github/zizmor.yml"
+      - ".github/zizmor.yaml"
   push:
     branches:
       - main
+    paths:
+      - ".github/workflows/**"
+      - "**/action.yml"
+      - "**/action.yaml"
+      - "zizmor.yml"
+      - "zizmor.yaml"
+      - ".github/zizmor.yml"
+      - ".github/zizmor.yaml"
 
 permissions: {}
 
